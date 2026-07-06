@@ -1,47 +1,72 @@
-# Stock Manager
+# 📦 Stock Manager
 
 ## Overview
 
-**Stock Manager** is a RESTful API built with **Spring Boot** for managing products and categories in an inventory system.
+**Stock Manager** is a RESTful API built with **Spring Boot** for managing products, categories, and suppliers in an inventory system.
 
-The project allows you to create, retrieve, and organize products while maintaining a relationship between products and categories.
+The project allows full CRUD operations on inventory data and manages relationships between entities in a structured way.
 
 It is fully containerized using **Docker** and **Docker Compose** for easy deployment.
-
+ 
 ---
 
-## Features
+## ✨ Features
 
-* Create products
-* Retrieve all products
-* Search product by name
-* Manage categories
-* Product → Category relationship (Many-to-One)
-* Auto-generated creation date
-* MySQL database integration
-* Dockerized application
-* Docker Compose orchestration
-
+### 📦 Products
+- Create products
+- Retrieve all products
+- Search product by name
+- Soft delete products
+- Auto-generated creation date
+### 🗂️ Categories
+- Create categories
+- Retrieve all categories
+- Update categories
+- Delete categories
+### 🏭 Suppliers
+- Create suppliers
+- Retrieve all suppliers
+- Update suppliers
+- Soft delete suppliers (active/inactive)
 ---
 
-## Technologies
+## 🔗 Entity Relationships
 
-* Java 17
-* Spring Boot
-* Spring Web
-* Spring Data JPA
-* MySQL 8
-* Hibernate
-* Lombok
-* Maven
-* Docker
-* Docker Compose
+### Category → Products
 
+A category can contain multiple products, but each product belongs to one category.
+
+```
+Category (1) ──────── (N) Products
+```
+
+### Supplier → Products
+
+A supplier can provide multiple products, but each product belongs to one supplier.
+
+```
+Supplier (1) ──────── (N) Products
+```
+ 
 ---
 
-## Project Structure
+## 🧱 Technologies
 
-```text
+- Java 17
+- Spring Boot
+- Spring Web
+- Spring Data JPA
+- Hibernate
+- MySQL 8
+- Lombok
+- Maven
+- Docker
+- Docker Compose
+---
+
+## 📁 Project Structure
+
+```
 src
 ├── controllers
 ├── entities
@@ -49,12 +74,12 @@ src
 ├── services
 └── resources
 ```
-
+ 
 ---
 
-## Database Configuration
+## 🗄️ Database Configuration
 
-### Local (application.properties)
+### Local (`application.properties`)
 
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/stock_manager_db
@@ -62,35 +87,29 @@ spring.datasource.username=root
 spring.datasource.password=
 ```
 
----
-
 ### Docker Environment
-
-When running with Docker Compose:
 
 ```properties
 spring.datasource.url=jdbc:mysql://mysql-db:3306/stock_manager_db
 spring.datasource.username=root
 spring.datasource.password=root
 ```
-
+ 
 ---
 
-## API Endpoints
+## 🚀 API Endpoints
 
-### Create Product
+### 📦 Products
 
-**POST**
-
+**Create Product**
 ```
-/api/products
+POST /api/products
 ```
-
-Example request:
-
 ```json
 {
   "name": "HP Laptop",
+  "reference": "HP-001",
+  "description": "Business laptop",
   "purchasePrice": 250000,
   "sellingPrice": 300000,
   "quantity": 5,
@@ -98,75 +117,98 @@ Example request:
   "active": true,
   "category": {
     "id": 1
+  },
+  "supplier": {
+    "id": 2
   }
 }
 ```
 
+**Get All Products**
+```
+GET /api/products
+```
+
+**Search Product by Name**
+```
+GET /api/products/search?name=hp
+```
+
+**Delete Product (Soft Delete)**
+```
+DELETE /api/products/{id}
+```
+
+### 🗂️ Categories
+
+**Create Category**
+```
+POST /api/categories
+```
+
+**Get All Categories**
+```
+GET /api/categories
+```
+
+**Update Category**
+```
+PUT /api/categories/{id}
+```
+
+**Delete Category**
+```
+DELETE /api/categories/{id}
+```
+
+### 🏭 Suppliers
+
+**Create Supplier**
+```
+POST /api/supplier
+```
+
+**Get All Suppliers**
+```
+GET /api/supplier
+```
+
+**Update Supplier**
+```
+PUT /api/supplier/{id}
+```
+
+**Delete Supplier (Soft Delete)**
+```
+DELETE /api/supplier/{id}
+```
+ 
 ---
 
-### Get All Products
+## 🐳 Docker Setup
 
-**GET**
-
-```
-/api/products
-```
-
----
-
-### Get Product by Name
-
-**GET**
-
-```
-/api/products/{name}
-```
-
----
-
-## Entity Relationship
-
-```
-Category (1) ──────── (N) Products
-```
-
-A category can contain multiple products, but each product belongs to one category.
-
----
-
-## Docker Setup
-
-### 1. Build the application
-
+1. **Build application**
 ```bash
-mvn clean package
+   mvn clean package
 ```
 
----
-
-### 2. Build Docker image
-
+2. **Build Docker image**
 ```bash
-docker build -t christamien/stock-manager:v1.0.0 .
+   docker build -t christamien/stock-manager:v1.0.0 .
 ```
 
----
-
-### 3. Run with Docker Compose
-
+3. **Run with Docker Compose**
 ```bash
-docker compose up -d
+   docker compose up -d
 ```
 
----
-
-## Docker Compose Configuration
+### Docker Compose Configuration
 
 ```yaml
 version: "3.8"
-
+ 
 services:
-
+ 
   mysql-db:
     image: mysql:8.0
     container_name: stock-mysql
@@ -176,7 +218,7 @@ services:
       MYSQL_DATABASE: stock_manager_db
     ports:
       - "3306:3306"
-
+ 
   stock-manager:
     image: christamien/stock-manager:v1.0.0
     container_name: stock-manager-app
@@ -190,22 +232,23 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
 ```
-
+ 
 ---
 
-## Future Improvements
+## 🚀 Future Improvements
 
-* Update/Delete products
-* DTO layer
-* Validation (`@Valid`)
-* Global exception handling
-* Swagger documentation
-* Authentication (JWT)
-* Pagination & filtering
-
+- [ ] DTO layer
+- [ ] Global exception handling
+- [ ] Validation (`@Valid`)
+- [ ] Swagger documentation
+- [ ] JWT Authentication
+- [ ] Pagination & filtering
+- [ ] Stock movement tracking (IN / OUT)
+- [ ] Low stock alerts
 ---
 
-## Author
+## 👨‍💻 Author
 
 **Christ Amien**
-Java Backend Developer | Spring Boot | Docker Enthusiast
+Java Backend Developer | Spring Boot | Docker Enthusiast 🚀
+ 

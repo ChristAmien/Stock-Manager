@@ -36,4 +36,8 @@ public class Products {
     public void prePersist() {
         createdAt = LocalDateTime.now();
     }
+
+    @ManyToOne
+    @JoinColumn(name = "supplier_id")
+    private Supplier supplier;
 }
