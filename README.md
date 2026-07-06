@@ -7,7 +7,7 @@
 The project allows full CRUD operations on inventory data and manages relationships between entities in a structured way.
 
 It is fully containerized using **Docker** and **Docker Compose** for easy deployment.
- 
+
 ---
 
 ## ✨ Features
@@ -18,16 +18,19 @@ It is fully containerized using **Docker** and **Docker Compose** for easy deplo
 - Search product by name
 - Soft delete products
 - Auto-generated creation date
+
 ### 🗂️ Categories
 - Create categories
 - Retrieve all categories
 - Update categories
 - Delete categories
+
 ### 🏭 Suppliers
 - Create suppliers
 - Retrieve all suppliers
 - Update suppliers
 - Soft delete suppliers (active/inactive)
+
 ---
 
 ## 🔗 Entity Relationships
@@ -47,7 +50,7 @@ A supplier can provide multiple products, but each product belongs to one suppli
 ```
 Supplier (1) ──────── (N) Products
 ```
- 
+
 ---
 
 ## 🧱 Technologies
@@ -62,6 +65,7 @@ Supplier (1) ──────── (N) Products
 - Maven
 - Docker
 - Docker Compose
+
 ---
 
 ## 📁 Project Structure
@@ -69,12 +73,15 @@ Supplier (1) ──────── (N) Products
 ```
 src
 ├── controllers
+├── dtos
 ├── entities
 ├── repositories
 ├── services
 └── resources
 ```
- 
+
+The API now relies on a dedicated **DTO layer** to decouple the exposed contract from the JPA entities. Request DTOs (e.g. `ProductRequestDTO`) omit fields like `id` and `createdAt`, which are managed internally, avoiding issues such as sending `"id": null` on creation and keeping the persistence model independent from the API model.
+
 ---
 
 ## 🗄️ Database Configuration
@@ -94,7 +101,7 @@ spring.datasource.url=jdbc:mysql://mysql-db:3306/stock_manager_db
 spring.datasource.username=root
 spring.datasource.password=root
 ```
- 
+
 ---
 
 ## 🚀 API Endpoints
@@ -123,6 +130,7 @@ POST /api/products
   }
 }
 ```
+> Payload validated against `ProductRequestDTO` (no `id` or `createdAt` fields expected).
 
 **Get All Products**
 ```
@@ -182,33 +190,33 @@ PUT /api/supplier/{id}
 ```
 DELETE /api/supplier/{id}
 ```
- 
+
 ---
 
 ## 🐳 Docker Setup
 
 1. **Build application**
-```bash
+   ```bash
    mvn clean package
-```
+   ```
 
 2. **Build Docker image**
-```bash
+   ```bash
    docker build -t christamien/stock-manager:v1.0.0 .
-```
+   ```
 
 3. **Run with Docker Compose**
-```bash
+   ```bash
    docker compose up -d
-```
+   ```
 
 ### Docker Compose Configuration
 
 ```yaml
 version: "3.8"
- 
+
 services:
- 
+
   mysql-db:
     image: mysql:8.0
     container_name: stock-mysql
@@ -218,7 +226,7 @@ services:
       MYSQL_DATABASE: stock_manager_db
     ports:
       - "3306:3306"
- 
+
   stock-manager:
     image: christamien/stock-manager:v1.0.0
     container_name: stock-manager-app
@@ -232,12 +240,15 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
 ```
- 
+
 ---
+
+## ✅ Recent Improvements
+
+- [x] DTO layer
 
 ## 🚀 Future Improvements
 
-- [ ] DTO layer
 - [ ] Global exception handling
 - [ ] Validation (`@Valid`)
 - [ ] Swagger documentation
@@ -245,10 +256,10 @@ services:
 - [ ] Pagination & filtering
 - [ ] Stock movement tracking (IN / OUT)
 - [ ] Low stock alerts
+
 ---
 
 ## 👨‍💻 Author
 
 **Christ Amien**
 Java Backend Developer | Spring Boot | Docker Enthusiast 🚀
- 
